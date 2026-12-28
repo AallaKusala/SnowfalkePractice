@@ -1,0 +1,212 @@
+  -----   UDF & Stored procedure  -------
+							
+							
+				------	UDF - User defined functions  ------
+							
+	-- string - upper() , lower() , concat ()
+ --     time -- datetime()
+	 
+	 USE DATABASE DEMO_DB;
+     
+     USE SCHEMA PUBLIC;
+     
+	create or replace function vit_upper() 
+	
+	simple_interest
+	(P*T*R)/100
+    	
+		
+		
+-- 		2+4 = 6 
+		
+-- 	-->  Bank
+--          fill form -- Create a/c 
+--         atm -->   it will read the a/c 
+--                    select * from hdf  where ac = 1234 
+--                       with drawl deposit 
+--                        withdrw -   5000         2000
+--                        select * from cust ac= 123
+--                         if 2000 < 5000
+--                           withdrw
+-- 						      update stmt   3000 in table 
+--                          else 
+--                             insufficent 	
+
+
+--      SCD type -2 
+
+--     ---  employee    ---vitech  
+--      insert into employees (eid ,name ,email,phone,status,timestamp) 
+--                             values (101,abc@gmail,
+--        100 							
+	 
+-- 	   update city 
+	   
+-- 	   employee is resigned -  inactive 
+-- 	    update employee 
+-- 		      set status = inactive 
+-- 			   where eid = 101 
+			   
+	    
+-- 		 another procedure to delete inactive records every day at 5 pm 
+		 
+-- -------------Assignment -----
+
+-- Create a table name as customers 
+
+
+-- cid , cname , amount ,adress , phone ,create_time
+
+-- ---------------------------------------------
+
+-- 1) Create a procedure   to insert the values into customer
+-- 2) write a producer for with draw logic (acno ,1000)
+-- 3) write a producer for with deposit logic (acno ,1000)
+-- 4) write a procedure to display customers based on branch/address (blr) 
+-- 5) write a procedure to delete customer is inactive  (accno)
+-- 6) Write a procedure to get mini statement (accno,startdate,enddate)
+
+		 
+		 
+		 
+SQL:
+----
+CREATE OR REPLACE FUNCTION vit_sum ( a int , b int )
+RETURNS int
+LANGUAGE sql
+AS
+   $$
+     a+b 
+   $$
+;
+
+
+select vit_sum(5,4);
+
+
+select * from DEMO_DB.PUBLIC.CUSTOMERS;
+
+
+CREATE OR REPLACE FUNCTION vit_upper ( str1  string )
+RETURNS string
+LANGUAGE sql
+AS
+   $$
+      upper(str1)
+   $$
+;
+
+select  vit_upper('Abhinash')
+
+select full_name , vit_upper(full_name) from DEMO_DB.PUBLIC.CUSTOMERS;
+
+
+
+CREATE OR REPLACE TABLE sales_by_country(
+year NUMBER(4),
+country VARCHAR(50),
+sale_amount NUMBER
+);
+
+INSERT INTO SALES_BY_COUNTRY VALUES
+('2022','US','90000'),
+('2022','UK','75000'),
+('2022','FR','55000'),
+('2023','US','100000'),
+('2023','UK','80000'),
+('2023','FR','70000');
+
+CREATE OR REPLACE TABLE currency(
+country VARCHAR(50),
+currency VARCHAR(3)
+);	
+
+INSERT INTO CURRENCY VALUES
+('US','USD'),
+('UK','GBP'),
+('FR','EUR');
+
+
+CREATE OR REPLACE FUNCTION get_sales(country_name VARCHAR)
+RETURNS TABLE (year NUMBER, sale_amount NUMBER, country VARCHAR)
+AS
+$$
+SELECT year, sale_amount, country
+FROM sales_by_country
+WHERE country = country_name
+$$
+;
+
+
+SELECT * FROM TABLE(get_sales('US'));
+
+
+---------------------
+
+CREATE TABLE employees (
+    eid INT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(200),
+    phone VARCHAR(20),
+    city VARCHAR(100),
+    status VARCHAR(20),
+    created_ts TIMESTAMP
+);
+
+select * from employees;
+
+call sp_insert_employee(101,'Abhi' , 'abhi@gmail.com',9978999,'blr');
+
+call sp_insert_employee(103,'lavanya' , 'lavnya@gmail.com',276577,'hyd');
+
+CREATE OR REPLACE PROCEDURE sp_insert_employee(
+        p_eid INT,
+        p_name VARCHAR,
+        p_email VARCHAR,
+        p_phone VARCHAR,
+        p_city VARCHAR
+        )
+        returns string 
+        language sql
+        AS
+        BEGIN
+        INSERT INTO employees (
+                eid,
+                name,
+                email,
+                phone,
+                city,
+                status,
+                created_ts
+        )
+        VALUES (
+                :p_eid,
+                :p_name,
+                :p_email,
+                :p_phone,
+                :p_city,
+                'ACTIVE',
+                CURRENT_TIMESTAMP
+        );
+        
+        END;
+
+
+    CREATE OR REPLACE PROCEDURE sp_employee_resigned(
+    p_eid NUMBER
+    )
+        RETURNS STRING
+        LANGUAGE SQL
+        AS
+        $$
+        BEGIN
+            UPDATE employees
+            SET status = 'INACTIVE'
+            WHERE eid = :p_eid;
+    
+        RETURN 'Employee marked as INACTIVE';
+        END;
+$$;
+
+call sp_employee_resigned(102);
+select * from employees;
