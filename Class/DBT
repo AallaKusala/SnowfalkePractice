@@ -1,0 +1,66 @@
+ -----  DBT -------
+						---- Data Build Tool -----
+							 
+							 -- E- Extract 
+							 -- L- Load 
+							 -- T- Transform   (DBT)
+							 
+							 -- DBT Core --> Free  vs Vs code
+							 -- DBT Cloud --> GUI 
+							 
+							 
+							 
+emp-stag.sql:
+{{
+    config(
+        materialized='table'
+    )
+}}
+
+select employee_id,
+        first_name,
+        email,
+        salary , 
+        department_id 
+         from {{ source('hr', 'EMPLOYEES') }}
+
+dept_stage.sql:
+{{
+    config(
+        materialized='table'
+    )
+}} 
+select * from 
+      {{ source('hr', 'departments') }}
+
+
+
+scheam.yml:
+version: 2
+
+sources:
+  - name: hr
+    database: HR
+    schema: BRONZE
+
+    tables:
+      - name: EMPLOYEES
+        description: Employee master data table.
+      - name: departments	  
+
+
+final_emt_dtls.sql:
+
+{{
+    config(
+        materialized='view'
+    )
+}}
+
+select A.employee_id,
+       A.first_name,
+       a.email,
+       a.salary , 
+       b.* from 
+      {{ref("emp_stag")}} A  inner join {{ref("dept_stag")}} B 
+      on a.department_id = b.department_ida					
