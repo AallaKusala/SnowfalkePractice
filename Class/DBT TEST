@@ -1,0 +1,67 @@
+select * from HR.BRONZE.final_emp_dtls
+
+drop table HR.BRONZE.COUNTRIES;
+
+SELECT * FROM HR.BRONZE.COUNTRIES;
+
+create table hr.bronze.customer(
+cid        integer     not null,
+name       varchar(100) not null,
+email      varchar(150),
+address    varchar(255),
+created_at timestamp   default current_timestamp(),
+primary key (cid)
+)
+
+
+INSERT INTO HR.BRONZE.CUSTOMER(CID, NAME, EMAIL, ADDRESS, CREATED_AT)
+VALUES
+(1, 'Arjun Mehta', 'arjun.mehta@example.com', '12 MG Road, Bengaluru, Karnataka', );
+(2, ' Nair', 'priya.nair@example.com', '45 Marine Drive, Kochi, Kerala', '2026-04-10 13:10:00' ),
+(3, ' Sharma', 'rahul.sharma@example.com', '78 Connaught Place, New Delhi' , '2026-04-10 13:10:00'),
+(4, ' Iyer', 'ananya.iyer@example.com', '9 Anna Salai, Chennai, Tamil Nadu', '2026-04-10 13:10:00' ),
+(5, ' Singh', 'vikram.singh@example.com', '23 Sector 17, Chandigarh', '2026-04-10 13:10:00' ),
+(6, ' Reddy', 'sneha.reddy@example.com', '56 Banjara Hills, Hyderabad, Telangana', '2026-04-10 13:10:00' );
+(7, 'Karan Patel', 'karan.patel@example.com', '34 CG Road, Ahmedabad, Gujarat', '2026-04-10 13:10:00'),
+(8, 'Meera Joshi', 'meera.joshi@example.com', '67 FC Road, Pune, Maharashtra', '2026-05-02 12:00:00'),
+(9, 'Rohan Das', 'rohan.das@example.com', '15 Park Street, Kolkata, West Bengal', '2026-05-15 17:35:00'),
+(10, 'Divya Menon', 'divya.menon@example.com', '88 Indiranagar, Bengaluru, Karnataka', '2026-06-08 09:40:00');
+
+update hr.bronze.customer
+set address = 'chennai'
+ ,created_at =current_timestamp()
+where cid = 2;
+
+update hr.bronze.customer
+set address = 'hyd'
+ ,created_at =current_timestamp()
+where cid in (3,4,5,6) ;
+
+update hr.bronze.customer
+set email = 'kavya@gmail.com'
+ ,created_at =current_timestamp()
+where cid = 6;
+
+update hr.bronze.customer
+set name = 'kavya'
+ ,created_at =current_timestamp()
+where cid = 6;
+
+SELECT * FROM HR.BRONZE.CUSTOMER;
+
+Create schema hr.silver;
+
+select * from HR.BRONZE_SILVER.CUST_INC;
+
+Delete from HR.BRONZE.CUSTOMER;
+
+select * from HR.SILVER.CUST_HIST;
+
+select * from HR.SILVER.CUST_HIST
+where cid = 6
+order by dbt_valid_to desc;
+
+
+select * from Hr.BRONZE.FINAL_EMP_DTLS;
+
+select * from Hr.BRONZE.EMPLOYEES;
