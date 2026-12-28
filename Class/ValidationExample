@@ -1,0 +1,68 @@
+CREATE or replace  database Snow_DB;
+
+Create or replace  Schema Raw;
+
+
+
+// Create new stage
+ CREATE OR REPLACE STAGE Snow_DB.RAW.aws_stage_errorex
+    url='s3://bucketsnowflakes4'; --- we need to give bucket name 
+
+
+
+List@Snow_DB.RAW.aws_stage_errorex;
+
+CREATE OR REPLACE TABLE Snow_DB.RAW.ORDERS_EX (
+    ORDER_ID VARCHAR(30),
+    AMOUNT INT,
+    PROFIT INT,
+    QUANTITY INT,
+    CATEGORY VARCHAR(30),
+    SUBCATEGORY VARCHAR(30));
+
+Select * from Orders_EX;
+
+copy into Snow_DB.RAW.ORDERS_EX
+From@Snow_DB.RAW.aws_stage_errorex
+File_Format = ( 
+Type = csv 
+Field_delimiter = ','
+Skip_Header = 1
+)
+--On_error = 'Continue';
+Validation_mode = 'return_errors';
+
+select Count(*) From Snow_DB.RAW.ORDERS_EX;
+
+
+
+
+
+CREATE OR REPLACE TABLE SNOW_DB.RAW.ERROR_RECORDS AS
+SELECT REJECTED_RECORD AS RECORD
+FROM TABLE(RESULT_SCAN('01c95299-3204-340d-0018-6c8a005e44de'));
+
+
+Select * from SNOW_DB.RAW.ERROR_RECORDS;
+
+
+
+
+
+CREATE OR REPLACE TABLE ERRORS_CORRECTION AS
+SELECT
+    SPLIT_PART(RECORD, ',', 1) AS ORDER_ID,
+    SPLIT_PART(RECORD, ',', 2) AS AMOUNT,
+    SPLIT_PART(RECORD, ',', 3) AS PROFIT,
+    SPLIT_PART(RECORD, ',', 4) AS QUANTITY,
+    SPLIT_PART(RECORD, ',', 5) AS CATEGORY,
+    SPLIT_PART(RECORD, ',', 6) AS SUBCATEGORY
+FROM SNOW_DB.RAW.ERROR_RECORDS;
+
+Select * from ERRORS_CORRECTION;
+
+update ERRORS_CORRECTION set profit = 1000
+where order_id = 'B-25601' and amount = 1275;
+
+update ERRORS_CORRECTION set profit = 220
+where order_id = 'B-25601' and amount = 66;
