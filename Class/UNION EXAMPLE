@@ -1,0 +1,45 @@
+CREATE OR REPLACE DATABASE DEMO_DB;
+
+CREATE OR REPLACE SCHEMA DEMO_DB.PUBLIC;
+
+USE DATABASE DEMO_DB;
+
+USE SCHEMA PUBLIC;
+
+----Creating source table ----
+CREATE TABLE Employee (
+    ID INT,
+    NAME VARCHAR(100)
+);
+
+INSERT INTO Employee VALUES
+(1, 'Priya'),
+(2, 'Ravi'),
+(3, 'Ram'),
+(4, 'John');
+
+select * from employee;
+
+---- Creating target table -----
+
+CREATE TABLE Employees (
+    ID INT,
+    NAME VARCHAR(100),
+    SALARY NUMBER,
+    CITY VARCHAR(100),
+    DEPARTMENT VARCHAR(100)
+);
+
+INSERT INTO Employees VALUES
+(5, 'Arun', 25000, 'Bangalore', 'IT'),
+(6, 'Priya', 30000, 'Hyderabad', 'HR'),
+(7, 'Suresh', 35000, 'Chennai', 'Finance'),
+(8, 'Vani', 40000, 'Mumbai', 'Testing');
+
+select * from employees;
+
+
+SELECT ID,NAME,NULL,NULL,NULL FROM EMPLOYEE 
+      UNION 
+SELECT ID,NAME,SALARY,CITY,DEPARTMENT FROM EMPLOYEES;
+
