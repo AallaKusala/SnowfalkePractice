@@ -6,7 +6,7 @@ Create or replace  Schema Raw;
 
 // Create new stage
  CREATE OR REPLACE STAGE Snow_DB.RAW.aws_stage_errorex
-    url='s3://bucketsnowflakes4'; --- we need to give bucket name 
+    url='s3://bucketsnowflakes4'; --- we need to give error file
 
 
 
